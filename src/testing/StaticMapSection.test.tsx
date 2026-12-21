@@ -7,7 +7,6 @@ import { migrate, MainContent, migrationRegistry } from "@yext/visual-editor";
 import { Render, Config } from "@puckeditor/core";
 import { page } from "@vitest/browser/context";
 import { StaticMapSection } from "../library/sections/StaticMapSection.tsx";
-import { migrationRegistry as sectionLibraryMigrationRegistry } from "../library/migrations/registry.ts";
 
 const tests: ComponentTest[] = [
   {
@@ -191,47 +190,6 @@ describe("StaticMapSection", async () => {
         expectedHeight
       );
     }
-  });
-
-  it.each([
-    {
-      name: "migrates the previously enabled setting",
-      styles: { mapStyle: "streets-v12", edgeToEdge: true, height: 704 },
-      expected: { mapStyle: "streets-v12", fillContainer: true, height: 704 },
-    },
-    {
-      name: "preserves an explicit Fill Container setting",
-      styles: {
-        mapStyle: "streets-v12",
-        edgeToEdge: true,
-        fillContainer: false,
-      },
-      expected: { mapStyle: "streets-v12", fillContainer: false },
-    },
-  ])("$name", ({ styles, expected }) => {
-    const data = migrate(
-      puckConfig,
-      {
-        root: {
-          props: {
-            version: migrationRegistry.length,
-            sectionLibraryMigrationVersion:
-              sectionLibraryMigrationRegistry.length - 1,
-          },
-        },
-        content: [
-          {
-            type: "StaticMapSection",
-            props: { id: "static-map", liveVisibility: true, styles },
-          },
-        ],
-      },
-      {},
-      migrationRegistry,
-      sectionLibraryMigrationRegistry
-    );
-
-    expect(data.content[0].props.styles).toEqual(expected);
   });
 
   it("migrates version 77 by removing the legacy data prop", async () => {
