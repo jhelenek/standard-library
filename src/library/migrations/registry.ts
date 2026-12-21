@@ -3,10 +3,12 @@ import { photoGalleryColumns } from "./0001_photo_gallery_columns.ts";
 import { renameHoursStatus } from "./0002_rename_hours_status.ts";
 import { gridColumnAlignment } from "./0003_grid_column_alignment.ts";
 import { headerMenuIds } from "./0004_header_menu_ids.ts";
+import { renameStaticMapFillContainer } from "./0005_static_map_fill_container.ts";
 
 export const migrationRegistry: MigrationRegistry = [
   photoGalleryColumns,
   renameHoursStatus,
   gridColumnAlignment,
   headerMenuIds,
+  renameStaticMapFillContainer,
 ];

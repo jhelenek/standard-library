@@ -7,6 +7,7 @@ import { migrate, MainContent, migrationRegistry } from "@yext/visual-editor";
 import { Render, Config } from "@puckeditor/core";
 import { page } from "@vitest/browser/context";
 import { StaticMapSection } from "../library/sections/StaticMapSection.tsx";
+import { migrationRegistry as sectionLibraryMigrationRegistry } from "../library/migrations/registry.ts";
 
 const tests: ComponentTest[] = [
   {
@@ -134,19 +135,19 @@ describe("StaticMapSection", async () => {
     },
     {
       name: "renders a custom height with the theme's section spacing",
-      styles: { mapStyle: "streets-v12", edgeToEdge: false, height: 500 },
+      styles: { mapStyle: "streets-v12", fillContainer: false, height: 500 },
       viewport: { width: 1440, height: 704 },
       expectedHeight: 500,
     },
     {
-      name: "fits a 704px iframe when configured edge to edge",
-      styles: { mapStyle: "streets-v12", edgeToEdge: true, height: 704 },
+      name: "fits a 704px iframe with Fill Container enabled",
+      styles: { mapStyle: "streets-v12", fillContainer: true, height: 704 },
       viewport: { width: 1440, height: 704 },
       expectedHeight: 704,
     },
     {
       name: "keeps the configured height in a taller mobile viewport",
-      styles: { mapStyle: "streets-v12", edgeToEdge: true, height: 300 },
+      styles: { mapStyle: "streets-v12", fillContainer: true, height: 300 },
       viewport: { width: 375, height: 420 },
       expectedHeight: 300,
     },
@@ -181,7 +182,7 @@ describe("StaticMapSection", async () => {
 
     const map = container.querySelector("picture")!.parentElement!;
     expect(map.getBoundingClientRect().height).toBe(expectedHeight);
-    if (styles.edgeToEdge) {
+    if (styles.fillContainer) {
       expect(map.getBoundingClientRect().width).toBe(viewport.width);
       expect(container.getBoundingClientRect().height).toBe(expectedHeight);
     } else {
@@ -190,6 +191,47 @@ describe("StaticMapSection", async () => {
         expectedHeight
       );
     }
+  });
+
+  it.each([
+    {
+      name: "migrates the previously enabled setting",
+      styles: { mapStyle: "streets-v12", edgeToEdge: true, height: 704 },
+      expected: { mapStyle: "streets-v12", fillContainer: true, height: 704 },
+    },
+    {
+      name: "preserves an explicit Fill Container setting",
+      styles: {
+        mapStyle: "streets-v12",
+        edgeToEdge: true,
+        fillContainer: false,
+      },
+      expected: { mapStyle: "streets-v12", fillContainer: false },
+    },
+  ])("$name", ({ styles, expected }) => {
+    const data = migrate(
+      puckConfig,
+      {
+        root: {
+          props: {
+            version: migrationRegistry.length,
+            sectionLibraryMigrationVersion:
+              sectionLibraryMigrationRegistry.length - 1,
+          },
+        },
+        content: [
+          {
+            type: "StaticMapSection",
+            props: { id: "static-map", liveVisibility: true, styles },
+          },
+        ],
+      },
+      {},
+      migrationRegistry,
+      sectionLibraryMigrationRegistry
+    );
+
+    expect(data.content[0].props.styles).toEqual(expected);
   });
 
   it("migrates version 77 by removing the legacy data prop", async () => {

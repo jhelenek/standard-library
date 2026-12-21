@@ -29,7 +29,7 @@ export interface StaticMapStyles {
   height?: number;
 
   /** Removes section padding and the theme's content width limit. */
-  edgeToEdge?: boolean;
+  fillContainer?: boolean;
 }
 
 export interface StaticMapSectionProps {
@@ -72,7 +72,7 @@ const staticMapSectionFields: YextFields<StaticMapSectionProps> = {
         label: msg("fields.mapHeight", "Map Height (px)"),
         min: 1,
       },
-      edgeToEdge: {
+      fillContainer: {
         generation: { required: false },
         type: "radio",
         label: msg("fields.options.fillContainer", "Fill Container"),
@@ -90,15 +90,15 @@ const StaticMapSectionWrapper: PuckComponent<StaticMapSectionProps> = ({
   puck,
   id,
 }) => {
-  const { edgeToEdge, height = 0 } = styles ?? {};
+  const { fillContainer, height = 0 } = styles ?? {};
 
   return (
     <PageSection
       background={styles?.backgroundColor}
       className="flex items-center"
-      verticalPadding={edgeToEdge ? "none" : undefined}
-      maxWidth={edgeToEdge ? "fullWidth" : undefined}
-      outerClassName={edgeToEdge ? "px-0 md:px-0" : undefined}
+      verticalPadding={fillContainer ? "none" : undefined}
+      maxWidth={fillContainer ? "fullWidth" : undefined}
+      outerClassName={fillContainer ? "px-0 md:px-0" : undefined}
     >
       <MapboxStaticMapComponent
         coordinate={{
@@ -126,7 +126,7 @@ export const StaticMapSection: YextComponentConfig<StaticMapSectionProps> = {
       backgroundColor: backgroundColors.background1.value,
       mapStyle: "streets-v12",
       height: 300,
-      edgeToEdge: false,
+      fillContainer: false,
     },
   },
   render: (props) => (
