@@ -133,22 +133,22 @@ describe("StaticMapSection", async () => {
       expectedHeight: 300,
     },
     {
-      name: "renders a custom fixed height",
-      styles: { mapStyle: "streets-v12", heightMode: "fixed", height: 500 },
+      name: "renders a custom height with the theme's section spacing",
+      styles: { mapStyle: "streets-v12", edgeToEdge: false, height: 500 },
       viewport: { width: 1440, height: 704 },
       expectedHeight: 500,
     },
     {
-      name: "fills a desktop iframe",
-      styles: { mapStyle: "streets-v12", heightMode: "viewport", height: 500 },
+      name: "fits a 704px iframe when configured edge to edge",
+      styles: { mapStyle: "streets-v12", edgeToEdge: true, height: 704 },
       viewport: { width: 1440, height: 704 },
       expectedHeight: 704,
     },
     {
-      name: "fills a mobile iframe",
-      styles: { mapStyle: "streets-v12", heightMode: "viewport", height: 500 },
+      name: "keeps the configured height in a taller mobile viewport",
+      styles: { mapStyle: "streets-v12", edgeToEdge: true, height: 300 },
       viewport: { width: 375, height: 420 },
-      expectedHeight: 420,
+      expectedHeight: 300,
     },
   ])("$name", async ({ styles, viewport, expectedHeight }) => {
     await page.viewport(viewport.width, viewport.height);
@@ -181,9 +181,14 @@ describe("StaticMapSection", async () => {
 
     const map = container.querySelector("picture")!.parentElement!;
     expect(map.getBoundingClientRect().height).toBe(expectedHeight);
-    if (styles.heightMode === "viewport") {
+    if (styles.edgeToEdge) {
       expect(map.getBoundingClientRect().width).toBe(viewport.width);
       expect(container.getBoundingClientRect().height).toBe(expectedHeight);
+    } else {
+      expect(map.getBoundingClientRect().width).toBeLessThan(viewport.width);
+      expect(container.getBoundingClientRect().height).toBeGreaterThan(
+        expectedHeight
+      );
     }
   });
 
