@@ -31,6 +31,8 @@ export type MapboxStaticProps = {
   zoom?: number;
 };
 
+export const DEFAULT_STATIC_MAP_HEIGHT = 300;
+
 export const mapboxStaticMapStyleOptions: {
   value: string;
   label: MsgString;
@@ -77,7 +79,7 @@ const getPrimaryColor = (streamDocument: StreamDocument) => {
 
 export const MapboxStaticMapComponent: PuckComponent<MapboxStaticProps> = ({
   coordinate: coordinateField,
-  height = "300px",
+  height = `${DEFAULT_STATIC_MAP_HEIGHT}px`,
   zoom = 14,
   mapStyle = "light-v11",
   puck,
@@ -110,8 +112,9 @@ export const MapboxStaticMapComponent: PuckComponent<MapboxStaticProps> = ({
       return (
         <div
           className={themeManagerCn(
-            "relative h-[300px] w-full bg-gray-100 rounded-lg border border-gray-200 flex flex-col items-center justify-center py-8 gap-2.5"
+            "relative w-full bg-gray-100 rounded-lg border border-gray-200 flex flex-col items-center justify-center py-8 gap-2.5"
           )}
+          style={{ height }}
         >
           <Map className="w-12 h-12 text-gray-400" />
           <div className="flex flex-col items-center gap-0">

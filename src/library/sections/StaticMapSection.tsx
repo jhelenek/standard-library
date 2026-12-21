@@ -2,15 +2,21 @@ import {
   backgroundColors,
   ThemeColor,
   msg,
+  toPuckFields,
   YextComponentConfig,
   YextFields,
   SectionConfig,
 } from "@yext/visual-editor";
 import { PageSection } from "../shared/sectionSupport/atoms/pageSection.tsx";
 import { VisibilityWrapper } from "../shared/sectionSupport/atoms/visibilityWrapper.tsx";
-import { MapboxStaticMapComponent, mapStyleField } from "./MapboxStaticMap.tsx";
+import {
+  DEFAULT_STATIC_MAP_HEIGHT,
+  MapboxStaticMapComponent,
+  mapStyleField,
+} from "./MapboxStaticMap.tsx";
 import { PuckComponent } from "@puckeditor/core";
 import { ComponentErrorBoundary } from "@yext/visual-editor/section-library-support";
+import { updateFields } from "../shared/utils/updateFields.ts";
 
 export interface StaticMapStyles {
   /**
@@ -24,6 +30,12 @@ export interface StaticMapStyles {
    * @defaultValue Default (streets-v12)
    */
   mapStyle: string;
+
+  /** Whether the map has a fixed height or fills the viewport edge to edge. */
+  heightMode?: "fixed" | "viewport";
+
+  /** The map height in pixels when using fixed sizing. */
+  height?: number;
 }
 
 export interface StaticMapSectionProps {
@@ -60,6 +72,27 @@ const staticMapSectionFields: YextFields<StaticMapSectionProps> = {
         options: "BACKGROUND_COLOR",
       },
       mapStyle: mapStyleField,
+      heightMode: {
+        generation: { exclude: true },
+        type: "radio",
+        label: msg("fields.mapSizing", "Map Sizing"),
+        options: [
+          {
+            label: msg("fields.options.fixedHeight", "Fixed Height"),
+            value: "fixed",
+          },
+          {
+            label: msg("fields.options.fillViewport", "Fill Viewport"),
+            value: "viewport",
+          },
+        ],
+      },
+      height: {
+        generation: { required: false },
+        type: "number",
+        label: msg("fields.mapHeight", "Map Height (px)"),
+        min: 1,
+      },
     },
   },
 };
@@ -69,10 +102,17 @@ const StaticMapSectionWrapper: PuckComponent<StaticMapSectionProps> = ({
   puck,
   id,
 }) => {
+  const fillViewport = styles?.heightMode === "viewport";
+  const height = styles?.height ?? DEFAULT_STATIC_MAP_HEIGHT;
+  const fixedHeight = height >= 1 ? height : DEFAULT_STATIC_MAP_HEIGHT;
+
   return (
     <PageSection
       background={styles?.backgroundColor}
-      className={`flex items-center`}
+      className="flex items-center"
+      verticalPadding={fillViewport ? "none" : undefined}
+      maxWidth={fillViewport ? "fullWidth" : undefined}
+      outerClassName={fillViewport ? "px-0 md:px-0" : undefined}
     >
       <MapboxStaticMapComponent
         coordinate={{
@@ -83,6 +123,7 @@ const StaticMapSectionWrapper: PuckComponent<StaticMapSectionProps> = ({
           },
         }}
         mapStyle={styles?.mapStyle}
+        height={fillViewport ? "100vh" : `${fixedHeight}px`}
         puck={puck}
         id={id}
       />
@@ -98,8 +139,20 @@ export const StaticMapSection: YextComponentConfig<StaticMapSectionProps> = {
     styles: {
       backgroundColor: backgroundColors.background1.value,
       mapStyle: "streets-v12",
+      heightMode: "fixed",
+      height: DEFAULT_STATIC_MAP_HEIGHT,
     },
   },
+  resolveFields: (data) =>
+    toPuckFields(
+      data.props.styles?.heightMode === "viewport"
+        ? updateFields<StaticMapSectionProps>(
+            staticMapSectionFields,
+            ["styles.objectFields.height"],
+            undefined
+          )
+        : staticMapSectionFields
+    ),
   render: (props) => (
     <ComponentErrorBoundary
       isEditing={props.puck.isEditing}
