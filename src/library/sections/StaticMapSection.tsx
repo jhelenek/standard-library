@@ -75,7 +75,7 @@ const staticMapSectionFields: YextFields<StaticMapSectionProps> = {
       edgeToEdge: {
         generation: { required: false },
         type: "radio",
-        label: msg("fields.edgeToEdge", "Edge to Edge"),
+        label: msg("fields.options.fillContainer", "Fill Container"),
         options: [
           { label: msg("fields.options.yes", "Yes"), value: true },
           { label: msg("fields.options.no", "No"), value: false },
